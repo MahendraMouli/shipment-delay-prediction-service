@@ -4,7 +4,10 @@ import os
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import Response
+from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 
+from src.inference.metrics import PrometheusHTTPMiddleware
 from src.inference.model_loader import LoadedModel, load_model
 from src.inference.predictor import predict_shipment
 from src.inference.schemas import PredictionResponse, ShipmentFeatures
@@ -69,6 +72,20 @@ app = FastAPI(
     version="1.0.0",
     lifespan=lifespan,
 )
+
+# Keep one Uvicorn worker per container/pod when using the default
+# process-local Prometheus registry. See the metrics module for details.
+app.add_middleware(PrometheusHTTPMiddleware)
+
+
+@app.get("/metrics", include_in_schema=False)
+def metrics() -> Response:
+    """Expose application and Python process metrics for Prometheus scraping."""
+
+    return Response(
+        content=generate_latest(),
+        media_type=CONTENT_TYPE_LATEST,
+    )
 
 
 @app.get("/healthz", tags=["Health"])
