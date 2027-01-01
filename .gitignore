@@ -14,8 +14,6 @@ mlartifacts/
 data/generated/
 artifacts/
 
-./mlflow.db
-
 # IDE
 .vscode/
 
