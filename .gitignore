@@ -1,0 +1,23 @@
+# Python virtual environment
+.venv/
+
+# Python cache
+__pycache__/
+.pytest_cache
+*.py[cod]
+
+# Environment variables
+.env
+
+docs/
+mlartifacts/
+data/generated/
+artifacts/
+
+./mlflow.db
+
+# IDE
+.vscode/
+
+mlflow.db
+.DS_Store
